@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+
+# Local SQLite database files & runtime secrets
+data/*.db*
+.env*
+!.env.example
+
+# TypeScript & OS artifacts
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
