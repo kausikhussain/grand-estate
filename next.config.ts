@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ['node:sqlite'],
+  outputFileTracingIncludes: {
+    '/**': ['./src/db/schema.sql'],
+  },
   turbopack: {
     root: path.resolve(import.meta.dirname),
   },

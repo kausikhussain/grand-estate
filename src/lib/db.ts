@@ -20,10 +20,20 @@ declare global {
 }
 
 function resolveDbPath(): string {
-  const configured = process.env.GRAND_HOTEL_DB_PATH || './data/grand-hotel.db';
-  return path.isAbsolute(configured)
-    ? configured
-    : path.resolve(/*turbopackIgnore: true*/ process.cwd(), configured);
+  const configured = process.env.GRAND_HOTEL_DB_PATH;
+  if (configured) {
+    return path.isAbsolute(configured)
+      ? configured
+      : path.resolve(/*turbopackIgnore: true*/ process.cwd(), configured);
+  }
+  if (process.env.VERCEL === '1') {
+    return '/tmp/grand-hotel.db';
+  }
+  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), './data/grand-hotel.db');
+}
+
+function resolveSchemaPath(): string {
+  return path.join(/*turbopackIgnore: true*/ process.cwd(), 'src', 'db', 'schema.sql');
 }
 
 export function getDb(): DatabaseSync {
@@ -35,8 +45,7 @@ export function getDb(): DatabaseSync {
     db.exec('PRAGMA foreign_keys = ON;');
     db.exec('PRAGMA journal_mode = WAL;');
 
-    const schemaPath = path.resolve(process.cwd(), 'src/db/schema.sql');
-    const schemaSql = fs.readFileSync(schemaPath, 'utf8');
+    const schemaSql = fs.readFileSync(/*turbopackIgnore: true*/ resolveSchemaPath(), 'utf8');
     db.exec(schemaSql);
 
     globalThis.__grandHotelDb = db;
